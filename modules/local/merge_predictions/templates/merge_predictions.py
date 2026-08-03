@@ -201,6 +201,9 @@ class PredictionResult:
         alleles_dict = dict(enumerate(header_alleles))
         # Read the file into a DataFrame with no headers initially
         df = pd.read_csv(self.file_path, sep='\t', skiprows=1)
+        # NetMHCpan 4.1 names these columns EL_Rank/BA-score, 4.2 uses Rank/BA_score.
+        # Substring replacement keeps the pandas .1|.2.. suffixes of multi-allele files intact.
+        df = df.rename(columns=lambda col: col.replace('EL_Rank', 'Rank').replace('BA-score', 'BA_score'))
         # Extract Peptide, percentile rank, binding affinity
         # Select either BA_Rank or Rank (EL_Rank) based on use_ba_rank flag
         rank_column = 'BA_Rank' if self.use_ba_rank else 'Rank'
